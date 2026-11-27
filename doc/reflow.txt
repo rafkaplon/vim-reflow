@@ -1,0 +1,60 @@
+*reflow.txt*  Reflow a Visual selection across one more or one fewer line
+
+Author:  Raf Kaplon
+License: Same terms as Vim itself (see |license|)
+
+==============================================================================
+CONTENTS                                                     *reflow-contents*
+
+    1. Introduction ............................ |reflow-introduction|
+    2. Mappings ................................ |reflow-mappings|
+    3. Options ................................. |reflow-options|
+    4. Functions ............................... |reflow-functions|
+
+==============================================================================
+1. INTRODUCTION                                          *reflow-introduction*
+
+Reflow re-wraps the lines of a Visual selection with |gq| so that the text
+occupies exactly one more or one fewer line than it does now. The narrowest
+width that achieves this is computed for you; your 'textwidth' is only
+changed while |gq| runs and is restored afterwards.
+
+Indentation and comment leaders (taken from 'comments') are preserved. After
+reflowing, the result is re-selected so the mapping can be pressed again.
+
+==============================================================================
+2. MAPPINGS                                                  *reflow-mappings*
+
+                                                *<Plug>(ReflowGrow)* *v_<Leader>+*
+<Leader>+               Reflow the selection across one more line (narrower).
+
+                                              *<Plug>(ReflowShrink)* *v_<Leader>-*
+<Leader>-               Reflow the selection across one fewer line (wider).
+
+Both are Visual mode mappings. A default is only created when nothing is
+already mapped to the corresponding <Plug> mapping and the key is free. To use
+different keys, map the <Plug> mappings in your |vimrc|: >
+
+    xmap <Leader>j <Plug>(ReflowGrow)
+    xmap <Leader>k <Plug>(ReflowShrink)
+<
+==============================================================================
+3. OPTIONS                                                    *reflow-options*
+
+                                                        *g:reflow_no_mappings*
+g:reflow_no_mappings    Set to 1 to disable all default mappings: >
+
+    let g:reflow_no_mappings = 1
+<
+==============================================================================
+4. FUNCTIONS                                                *reflow-functions*
+
+                                                               *reflow#Grow()*
+reflow#Grow()           Reflow the last Visual selection ('< to '>) across
+                        one more line.
+
+                                                             *reflow#Shrink()*
+reflow#Shrink()         Reflow the last Visual selection ('< to '>) across
+                        one fewer line.
+
+ vim:tw=78:ts=8:ft=help:norl:
