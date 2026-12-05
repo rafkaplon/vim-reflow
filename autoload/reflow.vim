@@ -1,5 +1,5 @@
-" autoload/reflow.vim - Reflow a Visual selection across one more or one
-" fewer line.
+" autoload/reflow.vim - Reflow a Visual selection across one more, one
+" fewer or the same number of lines.
 " Maintainer: Raf Kaplon
 " License:    Distributed under the same terms as Vim itself. See :help license.
 
@@ -71,8 +71,9 @@ function! s:ReplaceLines(first, count, lines) abort
     endif
 endfunction
 " Reflow the last Visual Line selection with gq across one more
-" (a:delta = 1) or one fewer (a:delta = -1) line. The user's 'textwidth' is
-" not used; a width is computed and set only while gq runs.
+" (a:delta = 1), one fewer (a:delta = -1) or the same number (a:delta = 0) of
+" lines. The user's 'textwidth' is not used; a width is computed and set only
+" while gq runs.
 function! s:Reflow(delta) abort
     let l:first = line("'<")
     let l:last = line("'>")
@@ -103,8 +104,10 @@ function! s:Reflow(delta) abort
 
     let l:orig = getline(l:first, l:last)
     let l:k = l:n
+    let l:ok = 0
     try
-        " Try targets until gq changes the line count in the right direction.
+        " Try targets until gq changes the line count in the right direction
+        " (or, for a:delta = 0, keeps it).
         let l:target = l:n + a:delta
         while l:target >= 1 && l:target <= len(l:words)
             let l:total = line('$')
@@ -112,6 +115,8 @@ function! s:Reflow(delta) abort
             silent execute 'normal! ' . l:first . 'GV' . l:last . 'Ggq'
             let l:k = l:n + line('$') - l:total
             if (a:delta > 0 && l:k > l:n) || (a:delta < 0 && l:k < l:n)
+                        \ || (a:delta == 0 && l:k == l:n)
+                let l:ok = 1
                 break
             endif
             " Missed: put the original lines back and try the next target.
@@ -119,12 +124,19 @@ function! s:Reflow(delta) abort
                 call s:ReplaceLines(l:first, l:k, l:orig)
             endif
             let l:k = l:n
+            if a:delta == 0
+                break
+            endif
             let l:target += a:delta
         endwhile
     finally
         let [&l:textwidth, &l:formatexpr, &l:formatprg, &g:formatprg,
                 \ &l:formatoptions, &joinspaces, &l:autoindent] = l:save
     endtry
+
+    if a:delta == 0 && !l:ok
+        echo 'Reflow: cannot keep ' . l:n . ' lines'
+    endif
 
     " Re-select the result so the mapping can be repeated.
     call setpos("'<", [0, l:first, 1, 0])
@@ -140,4 +152,9 @@ endfunction
 " Reflow the last Visual selection across one fewer line.
 function! reflow#Shrink() abort
     call s:Reflow(-1)
+endfunction
+
+" Reflow the last Visual selection across the same number of lines.
+function! reflow#Keep() abort
+    call s:Reflow(0)
 endfunction

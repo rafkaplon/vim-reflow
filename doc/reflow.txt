@@ -1,4 +1,4 @@
-*reflow.txt*  Reflow a Visual selection across one more or one fewer line
+*reflow.txt*  Reflow a Visual selection across one more, one fewer or the same lines
 
 Author:  Raf Kaplon
 License: Same terms as Vim itself (see |license|)
@@ -15,9 +15,9 @@ CONTENTS                                                     *reflow-contents*
 1. INTRODUCTION                                          *reflow-introduction*
 
 Reflow re-wraps the lines of a Visual selection with |gq| so that the text
-occupies exactly one more or one fewer line than it does now. The narrowest
-width that achieves this is computed for you; your 'textwidth' is only
-changed while |gq| runs and is restored afterwards.
+occupies exactly one more line, one fewer line or the same number of lines as
+it does now. The narrowest width that achieves this is computed for you; your
+'textwidth' is only changed while |gq| runs and is restored afterwards.
 
 Indentation and comment leaders (taken from 'comments') are preserved. After
 reflowing, the result is re-selected so the mapping can be pressed again.
@@ -31,12 +31,19 @@ reflowing, the result is re-selected so the mapping can be pressed again.
                                               *<Plug>(ReflowShrink)* *v_<Leader>-*
 <Leader>-               Reflow the selection across one fewer line (wider).
 
-Both are Visual mode mappings. A default is only created when nothing is
+                                                *<Plug>(ReflowKeep)* *v_<Leader>=*
+<Leader>=               Reflow the selection keeping the same number of lines.
+                        If the line count cannot be kept (the text would need
+                        fewer lines even at the narrowest width), the text is
+                        left unchanged and a message is shown.
+
+All are Visual mode mappings. A default is only created when nothing is
 already mapped to the corresponding <Plug> mapping and the key is free. To use
 different keys, map the <Plug> mappings in your |vimrc|: >
 
     xmap <Leader>j <Plug>(ReflowGrow)
     xmap <Leader>k <Plug>(ReflowShrink)
+    xmap <Leader>l <Plug>(ReflowKeep)
 <
 ==============================================================================
 3. OPTIONS                                                    *reflow-options*
@@ -56,5 +63,9 @@ reflow#Grow()           Reflow the last Visual selection ('< to '>) across
                                                              *reflow#Shrink()*
 reflow#Shrink()         Reflow the last Visual selection ('< to '>) across
                         one fewer line.
+
+                                                             *reflow#Keep()*
+reflow#Keep()           Reflow the last Visual selection ('< to '>) keeping
+                        the same number of lines.
 
  vim:tw=78:ts=8:ft=help:norl:
